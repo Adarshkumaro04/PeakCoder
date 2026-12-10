@@ -16,7 +16,7 @@ export const sendToEmailQueue = async (emailData: emailData) => {
         }
 
         const baseUrl = (process.env.BACKEND_URL || "https://peakcoder-server.onrender.com").replace(/\/$/, "");
-        const verificationLink = `${baseUrl}/api/v1/auth/verify/${emailData.code}`;
+        const verificationLink = `${baseUrl}/auth/verify/${emailData.code}`;
 
         const response = await fetch(webhookUrl, {
             method: "POST",
