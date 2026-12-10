@@ -15,7 +15,10 @@ export const sendToEmailQueue = async (emailData: emailData) => {
             throw new Error("EMAIL_WEBHOOK_URL is missing in env");
         }
 
-        const baseUrl = (process.env.BACKEND_URL || "https://peakcoder-server.onrender.com").replace(/\/$/, "");
+        // CHANGED: strips a trailing "/api/v1" or "/" so a wrong BACKEND_URL can't break the link
+        const baseUrl = (process.env.BACKEND_URL || "https://peakcoder-server.onrender.com")
+            .replace(/\/api\/v1\/?$/, "")
+            .replace(/\/$/, "");
         const verificationLink = `${baseUrl}/auth/verify/${emailData.code}`;
 
         const response = await fetch(webhookUrl, {
