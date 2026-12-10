@@ -53,6 +53,6 @@ Pull requests are welcome! If you’d like to contribute, please fork the repo a
 
 ## 🙌 Acknowledgements
 
-Built with ❤️ by [Pratham Jain](https://github.com/PrathamJain2601)
+Built with ❤️ by [Adarsh](https://github.com/PrathamJain2601)
 
 ```
