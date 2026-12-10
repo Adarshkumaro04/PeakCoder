@@ -9,13 +9,13 @@ export const connectSocket = (userId: string) => {
   console.log("🔌 Attempting to connect socket for user:", userId);
   if (socket && socket.connected) return;
 
-  socket = io(process.env.NEXT_PUBLIC_BACKEND_URL || "", {
-    withCredentials: true,
-    transports: ["websocket"],
-    reconnection: true,
-    reconnectionAttempts: 5,
-    reconnectionDelay: 1000,
-  });
+  socket = io(
+    process.env.NEXT_PUBLIC_BACKEND_URL || "https://peakcoder-server.onrender.com",
+    {
+      withCredentials: true,
+      transports: ["websocket", "polling"],
+    }
+  );
 
   socket.on("connect", () => {
     console.log("✅ Socket connected:", socket?.id);
@@ -28,12 +28,12 @@ export const connectSocket = (userId: string) => {
     store.dispatch(setRunResult(data.results));
   });
 
-  socket.on("submission-result", (data)=> {
+  socket.on("submission-result", (data) => {
     console.log("📩 Received submit-result:", data);
     store.dispatch(setSubmission(data));
     store.dispatch(setActiveTab("submissions"));
     store.dispatch(setSubmitPending(false));
-  })
+  });
 
   socket.on("disconnect", () => {
     console.log("⚠️ Socket disconnected:", socket?.id);
