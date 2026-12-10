@@ -1,5 +1,7 @@
 import { links } from "@/lib/links";
 import axios, { AxiosError } from "axios";
+import { store, persistor } from "@/store/store";
+import { user } from "@/store/user";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
@@ -46,7 +48,11 @@ api.interceptors.response.use(
 
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // CHANGED: never run the refresh logic for the refresh request itself
+    // (before, a failing refresh queued itself and hung forever)
+    const isRefreshRequest = originalRequest?.url?.includes(links.auth.refreshToken);
+
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isRefreshRequest) {
       // console.log("entering refresh token logic");
       if (isRefreshing) {
         // If refresh already in progress, queue the request
@@ -87,7 +93,15 @@ api.interceptors.response.use(
       } catch (err) {
         processQueue(err as AxiosError | Error, null);
 
-        window.location.href = "/auth";
+        // CHANGED: only log out when the server really rejected the refresh token.
+        // Timeouts / network errors (e.g. Render waking up) must NOT clear the session.
+        const status = (err as AxiosError).response?.status;
+        if (status === 401 || status === 403 || status === 404) {
+          localStorage.removeItem("accessToken");
+          store.dispatch(user(null));
+          await persistor.flush();
+          window.location.href = "/auth";
+        }
         return Promise.reject(err);
       } finally {
         isRefreshing = false;
