@@ -3,7 +3,6 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import {Response, Request} from "express";
 import dotenv from "dotenv";
-import { startEmailConsumer } from './config/emailQueue.config.js';
 import { startRunConsumer } from './config/runQueue.config.js';
 import { startSubmissionConsumer } from './config/submissionQueue.config.js';
 import { isAuthorized } from './middlewares/auth.middleware.js';
@@ -13,7 +12,6 @@ import http from "http";
 dotenv.config();
 
 const app = express();
-startEmailConsumer();
 startRunConsumer();
 startSubmissionConsumer();
 const PORT = process.env.PORT || 8000;
@@ -21,8 +19,13 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({extended: true}));;
 
+const frontendUrl = process.env.FRONTEND_URL?.replace(/\/$/, "");
+if (!frontendUrl) {
+    throw new Error("Missing FRONTEND_URL in environment variables.");
+}
+
 app.use(cors({
-    origin: ["http://localhost:3000", process.env.FRONTEND_URL!],
+    origin: frontendUrl,
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,

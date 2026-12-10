@@ -19,7 +19,7 @@ export const resendOtp = async (req: Request, res: Response) => {
             return responseCodes.clientError.notFound(res, "User not found");
         }
         const code = createVerificationToken(user.email);
-        sendToEmailQueue({
+        await sendToEmailQueue({
             to: user.email,
             subject: "Welcome to Auth | Email verification Link",
             name: user.name,

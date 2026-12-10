@@ -3,9 +3,14 @@ import { Server } from "socket.io";
 let io: Server | null = null;
 
 export const initializeWebSocket = (server: import("http").Server) => {
+  const frontendUrl = process.env.FRONTEND_URL?.replace(/\/$/, "");
+  if (!frontendUrl) {
+    throw new Error("Missing FRONTEND_URL in environment variables.");
+  }
+
   io = new Server(server, {
     cors: {
-      origin: ["http://localhost:3000", process.env.FRONTEND_URL as string],
+      origin: frontendUrl,
       credentials: true,
       
     },
